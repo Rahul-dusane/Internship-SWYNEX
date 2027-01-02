@@ -4,7 +4,7 @@ import { z } from "zod";
 
 const dataPath = path.join(import.meta.dirname, "..", "working", "inventory-data.json");
 
-export const ALLOWED_ROLES = ["owner", "request", "agent"];
+export const ALLOWED_ROLES = ["owner", "requester", "agent"];
 export const ALLOWED_FIELDS = ["sku", "name", "quantity", "reorder_level", "role"];
 
 // Base Schema matching .
@@ -12,7 +12,7 @@ const baseItemSchema = z.object({
     sku: z.string().trim().min(1, "'sku' cannot be empty ."),
     name: z.string().trim().min(1, "'name' cannot be empty."),
     quantity: z.number().int("'quantity' must be an integer.").min(0, "'quantity' must be  >= 0."),
-    reorder_levlel: z.number().int("'reorder_level' must be an integer .").min(0, "'reorder_level' must ve >= 0."),
+    reorder_level: z.number().int("'reorder_level' must be an integer .").min(0, "'reorder_level' must ve >= 0."),
     role: z.enum(ALLOWED_ROLES),
 });
 
