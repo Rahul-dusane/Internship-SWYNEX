@@ -16,7 +16,7 @@ router.get("/", (req,res) => {
     const parsed = querySchema.safeParse(req.query);
     if(!parsed.success){
         return res.status(400).json({
-            error: "Invalid query parameters .",
+            error: "Invalid query parameters.",
             details: formateZodErrors(parsed.error),
         });
     }
@@ -45,12 +45,12 @@ router.get("/:id", (req, res) => {
     const id = parseId(req.params.id);
 
     if(id === null){
-        return res.status(400).json({error: "Invalid id. Must be a positive integer ."});
+        return res.status(400).json({error: "Invalid id. Must be a positive integer."});
     }
 
     const item = loadItems().find((entry) => entry.id === id);
     if(!item){
-        return res.status(404).json({error: `Item with id ${id} not found .`});
+        return res.status(404).json({error: `Item with id ${id} not found.`});
     }
 
     return res.status(200).json({ data: item });
@@ -61,7 +61,7 @@ router.post("/", (req, res) => {
     const parsed = createItemsSchema.safeParse(req.body);
     if(!parsed.success){
         return res.status(400).json({
-            error: "Validation failed .",
+            error: "Validation failed.",
             details: formateZodErrors(parsed.error),
         });
     }
@@ -80,7 +80,7 @@ router.post("/", (req, res) => {
 router.patch("/:id", (req, res) => {
     const id = parseId(req.params.id);
     if(id === null){
-        return res.status(400).json({error: "Invalid id. Must be a positive innteger ."});
+        return res.status(400).json({error: "Invalid id. Must be a positive integer."});
     }
 
     const parsed = updateItemSchema.safeParse(req.body);
@@ -94,7 +94,7 @@ router.patch("/:id", (req, res) => {
     const items = loadItems();
     const index = items.findIndex((entry) => entry.id === id);
     if(index === -1){
-        return res.status(404).json({error: `Item with id ${id} not found .`});
+        return res.status(404).json({error: `Item with id ${id} not found.`});
     }
 
     const update = {...items[index], ...parsed.data};

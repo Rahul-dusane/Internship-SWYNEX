@@ -1,0 +1,67 @@
+Inventory API Validation Run - 2027-01-02T05:07:24.332Z
+Note: All extra test inputs (SKU-SYN-*) are SYNTHETIC practice data.
+======================================================================
+
+[T01] Normal input (POST /items with valid synthetic record)
+Request : POST /items | body={"sku":"SKU-SYN-001","name":"Sample Synthetic","quantity":10,"reorder_level":4,"role":"owner"}
+Expected: HTTP 201 with created synthetic item (id=25)
+Observed: HTTP 201 | body={"data":{"id":25,"sku":"SKU-SYN-001","name":"Sample Synthetic","quantity":10,"reorder_level":4,"role":"owner"}}
+Result  : PASS
+
+[T02] Missing or empty input (POST /items with {})
+Request : POST /items | body={}
+Expected: HTTP 400 listing all 5 missing required fields
+Observed: HTTP 400 | body={"error":"Validation failed.","details":[{"field":"sku","message":"Invalid input: expected string, received undefined"},{"field":"name","message":"Invalid input: expected string, received undefined"},{"field":"quantity","message":"Invalid input: expected number, received undefined"},{"field":"reorder_level","message":"Invalid input: expected number, received undefined"},{"field":"role","message":"Invalid option: expected one of \"owner\"|\"requester\"|\"agent\""}]}
+Result  : PASS
+
+[T03] Constraint violation (POST /items with quantity=-5 and role='admin')
+Request : POST /items | body={"sku":"SKU-SYN-002","name":"Sample Invalid","quantity":-5,"reorder_level":4,"role":"admin"}
+Expected: HTTP 400 rejecting negative quantity and invalid role
+Observed: HTTP 400 | body={"error":"Validation failed.","details":[{"field":"quantity","message":"'quantity' must be >= 0."},{"field":"role","message":"Invalid option: expected one of \"owner\"|\"requester\"|\"agent\""}]}
+Result  : PASS
+
+[T04] GET /items (list all items after T01)
+Request : GET /items
+Expected: HTTP 200 with count=25 (24 original + 1 synthetic from T01)
+Observed: HTTP 200 | body={"count":25,"data":[{"id":1,"sku":"SKU-001","name":"Sample B","quantity":9,"reorder_level":6,"role":"owner"},{"id":2,"sku":"SKU-002","name":"Sample B","quantity":4,"reorder_level":10,"role":"owner"},{"id":3,"sku":"SKU-003","name":"Sample C","quantity":8,"reorder_level":10,"role":"requester"},{"id":4,"sku":"SKU-004","name":"Sample C","quantity":9,"reorder_level":6,"role":"requester"},{"id":5,"sku":"SKU-005","name":"Sample A","quantity":11,"reorder_level":10,"role":"agent"},{"id":6,"sku":"SKU-006","name":"Sample C","quantity":8,"reorder_level":9,"role":"agent"},{"id":7,"sku":"SKU-007","name":"Sample C","quantity":1,"reorder_level":10,"role":"agent"},{"id":8,"sku":"SKU-008","name":"Sample B","quantity":8,"reorder_level":9,"role":"owner"},{"id":9,"sku":"SKU-001","name":"Sample A","quantity":12,"reorder_level":6,"role":"agent"},{"id":10,"sku":"SKU-002","name":"Sample A","quantity":10,"reorder_level":9,"role":"agent"},{"id":11,"sku":"SKU-003","name":"Sample A","quantity":10,"reorder_level":4,"role":"agent"},{"id":12,"sku":"SKU-004","name":"Sample C","quantity":4,"reorder_level":10,"role":"requester"},{"id":13,"sku":"SKU-005","name":"Sample A","quantity":5,"reorder_level":7,"role":"agent"},{"id":14,"sku":"SKU-006","name":"Sample B","quantity":11,"reorder_level":6,"role":"requester"},{"id":15,"sku":"SKU-007","name":"Sample A","quantity":10,"reorder_level":8,"role":"requester"},{"id":16,"sku":"SKU-008","name":"Sample B","quantity":12,"reorder_level":10,"role":"agent"},{"id":17,"sku":"SKU-001","name":"Sample A","quantity":3,"reorder_level":9,"role":"requester"},{"id":18,"sku":"SKU-002","name":"Sample C","quantity":1,"reorder_level":4,"role":"owner"},{"id":19,"sku":"SKU-003","name":"Sample C","quantity":11,"reorder_level":3,"role":"agent"},{"id":20,"sku":"SKU-004","name":"Sample B","quantity":6,"reorder_level":7,"role":"owner"},{"id":21,"sku":"SKU-005","name":"Sample A","quantity":7,"reorder_level":8,"role":"requester"},{"id":22,"sku":"SKU-006","name":"Sample A","quantity":7,"reorder_level":3,"role":"agent"},{"id":23,"sku":"SKU-007","name":"Sample B","quantity":5,"reorder_level":3,"role":"requester"},{"id":24,"sku":"SKU-008","name":"Sample A","quantity":4,"reorder_level":8,"role":"owner"},{"id":25,"sku":"SKU-SYN-001","name":"Sample Synthetic","quantity":10,"reorder_level":4,"role":"owner"}]}
+Result  : PASS
+
+[T05] GET /items?role=requester&low_stock=true (query filters)
+Request : GET /items?role=requester&low_stock=true
+Expected: HTTP 200; every returned item has role='requester' and quantity < reorder_level
+Observed: HTTP 200 | body={"count":4,"data":[{"id":3,"sku":"SKU-003","name":"Sample C","quantity":8,"reorder_level":10,"role":"requester"},{"id":12,"sku":"SKU-004","name":"Sample C","quantity":4,"reorder_level":10,"role":"requester"},{"id":17,"sku":"SKU-001","name":"Sample A","quantity":3,"reorder_level":9,"role":"requester"},{"id":21,"sku":"SKU-005","name":"Sample A","quantity":7,"reorder_level":8,"role":"requester"}]}
+Result  : PASS
+
+[T06] PATCH /items/1 (partial update quantity to 15)
+Request : PATCH /items/1 | body={"quantity":15}
+Expected: HTTP 200 with id=1 quantity updated to 15 and other fields unchanged
+Observed: HTTP 200 | body={"data":{"id":1,"sku":"SKU-001","name":"Sample B","quantity":15,"reorder_level":6,"role":"owner"}}
+Result  : PASS
+
+[T07] PATCH /items/1 with empty body {}
+Request : PATCH /items/1 | body={}
+Expected: HTTP 400 rejecting empty PATCH body
+Observed: HTTP 400 | body={"error":"Validation failed.","details":[{"field":"body","message":"Request body cannot be empty. Provide at least one field to update."}]}
+Result  : PASS
+
+[T08] GET /items/999 (non-existent id)
+Request : GET /items/999
+Expected: HTTP 404 item not found
+Observed: HTTP 404 | body={"error":"Item with id 999 not found."}
+Result  : PASS
+
+[T09] GET /items/abc (invalid id format)
+Request : GET /items/abc
+Expected: HTTP 400 invalid id
+Observed: HTTP 400 | body={"error":"Invalid id. Must be a positive integer."}
+Result  : PASS
+
+[T10] GET /items?foo=bar (unknown query parameter)
+Request : GET /items?foo=bar
+Expected: HTTP 400 unrecognized query parameter
+Observed: HTTP 400 | body={"error":"Invalid query parameters.","details":[{"field":"body","message":"Unrecognized key: \"foo\""}]}
+Result  : PASS
+
+======================================================================
+Summary: 10/10 passed.
+working/inventory-data.json was restored to the original 24 synthetic records.

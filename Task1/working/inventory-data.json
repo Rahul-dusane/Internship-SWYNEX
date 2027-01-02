@@ -3,7 +3,7 @@
     "id": 1,
     "sku": "SKU-001",
     "name": "Sample B",
-    "quantity": 15,
+    "quantity": 9,
     "reorder_level": 6,
     "role": "owner"
   },
@@ -189,14 +189,6 @@
     "name": "Sample A",
     "quantity": 4,
     "reorder_level": 8,
-    "role": "owner"
-  },
-  {
-    "id": 25,
-    "sku": "SKU-SYN-001",
-    "name": "Sample Synthetic",
-    "quantity": 10,
-    "reorder_level": 4,
     "role": "owner"
   }
 ]
